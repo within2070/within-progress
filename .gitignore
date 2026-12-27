@@ -1,0 +1,33 @@
+# Local Codex state, personal notes, and installer backups
+/.codex/
+/.agents/
+/PROGRESS.md
+/AGENTS.md
+/.within-progress-backups/
+/within-progress-backup-*/
+/.within-progress-ui/
+.env
+.env.*
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Platform and build output
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.app/
+*.syso
+*.exe
+*.run
+*.zip
+*.dmg
+*.log
+*.xcuserstate
+.build/
+DerivedData/
+outputs/
+within-window-build-*/
+Distribution/withinprogress

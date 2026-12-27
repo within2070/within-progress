@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "within-progress",
+  "version": "0.6.1",
+  "description": "读取本项目 PROGRESS.md。圆形悬浮窗展示总体进度，悬停逐项展开，也可切换为长条。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "项目进度",
+        "shortDescription": "浮窗跟随对话，右键固定项目，从 macOS 菜单栏圆圈对勾图标找回。",
+        "developerName": "Within",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "brandColor": "#078361",
+        "defaultPrompt": [
+          "显示项目进度"
+        ]
+      }
+    }
+  }
+}

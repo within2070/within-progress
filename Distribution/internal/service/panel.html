@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>项目进度</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fff,#202123);
+  --ink: light-dark(#202124,#f0f0f1);
+  --sub: light-dark(#64686a,#b6babc);
+  --edge: light-dark(#e1e5e5,#464749);
+  --quiet: light-dark(#f6f7f7,#2a2b2d);
+  --hover: light-dark(#f0f4f3,#313534);
+  --open: light-dark(#aab3b5,#838d91);
+  --done: light-dark(#078361,#69dcb1);
+  --on: light-dark(#fff,#10291f);
+  --attention: light-dark(#92580b,#f7c071);
+  --tint: light-dark(#fff3dd,#47341d);
+  --shadow: light-dark(#20262812,#00000036);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html,body {margin:0;padding:0;background:var(--paper);color:var(--ink)}
+body {font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,summary {cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+button {background:transparent;border:0;margin:0;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center}
+button:hover,summary:hover,#switch[aria-expanded=true] {background:var(--hover)}
+button:focus-visible,summary:focus-visible {outline:2px solid var(--done);outline-offset:-2px}
+button:disabled {cursor:default}
+#progress {max-width:680px;margin:auto;padding:10px 12px 12px;container-type:inline-size}
+#bar {display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:40px}
+#title {max-width:28%;overflow:hidden;text-overflow:ellipsis;font-weight:620;font-size:15px;white-space:nowrap;margin:0 4px}
+#switch {min-width:0;flex:1;min-height:38px;justify-content:flex-start;padding:4px 9px;transition:background .13s}
+#scale,#target {width:100%;min-width:0;display:flex;align-items:center;gap:9px}
+#rings {min-width:0;flex:1 1 0;display:block;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.checkRow {display:flex;flex-wrap:nowrap;align-items:center;margin:auto;width:var(--row-width);gap:var(--gap)}
+.ring {width:100%;max-width:15px;aspect-ratio:1;display:block;justify-self:center}
+.checkRow .ring {width:var(--diameter);max-width:none;height:var(--diameter);flex:none;border-radius:50%}
+#rings:not(.stages) .checkRow .ring:nth-child(5n+6) {margin-left:3px}
+.ring text {font-weight:600;letter-spacing:-.15px;pointer-events:none}
+.checkRow .ring:hover {outline:1px solid var(--ink);outline-offset:-1px}
+#pct {text-align:right;font-weight:600;font-size:13px;letter-spacing:-.2px}
+#target {text-align:left;font-size:13px;font-weight:510}
+#goal {overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tag {font-size:11px;padding:3px 6px;font-weight:600;line-height:1.4;white-space:nowrap;border-radius:5px;background:var(--hover);color:var(--done)}
+.tag.held {color:var(--attention);background:var(--tint)}
+#reveal {width:32px;min-height:36px;flex:none;color:var(--sub)}
+#reveal svg {transition:transform .15s}
+#reveal[aria-expanded=true] svg {transform:rotate(180deg)}
+#stamp {font-size:11px;color:var(--sub);display:flex;justify-content:space-between;padding:1px 5px;gap:5px;flex-wrap:wrap}
+#warning {padding:7px 5px;color:var(--attention);font-size:12px}
+#floatRow {display:flex;align-items:center;gap:8px;margin:8px 4px 0;flex-wrap:wrap}
+#float {background:var(--quiet);padding:6px 10px;gap:6px;color:var(--ink);font-size:12px}
+#float:hover {background:var(--hover)}
+#float svg {color:var(--done)}
+#floatStatus {color:var(--sub);font-size:11px;flex:1 1 120px;overflow-wrap:anywhere}
+#panel {padding:6px 1px 0}
+#sheet {overflow:hidden;background:var(--paper);border:1px solid var(--edge);border-radius:15px;box-shadow:0 3px 11px var(--shadow)}
+#head {padding:15px 16px 12px}
+#heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#heading strong {font-size:16px;font-weight:620}
+#counts {font-size:12px;color:var(--sub)}
+#counts b {color:var(--ink);font-weight:620;font-size:13px}
+#current {display:flex;gap:9px;align-items:flex-start;margin-top:11px}
+#currentBody {min-width:0;overflow-wrap:anywhere}
+#subgoal {font-size:13px;font-weight:550}
+#next {font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
+#list {max-height:var(--limit,344px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--open) transparent;border-block:1px solid var(--edge)}
+.group {padding-bottom:4px}
+.groupName {display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--quiet);padding:7px 16px;font-size:12px;font-weight:600;position:sticky;top:0;z-index:1}
+.groupName span:last-child {color:var(--sub);white-space:nowrap;font-weight:500}
+.group.targeted .groupName {background:var(--hover);box-shadow:inset 3px 0 var(--done);color:var(--done)}
+details {scroll-margin-top:38px}
+details[open] {background:var(--quiet)}
+details.targeted {background:var(--hover);box-shadow:inset 3px 0 var(--done)}
+summary {list-style:none;display:grid;grid-template-columns:15px 45px minmax(0,1fr) 12px;gap:8px;align-items:center;font-size:13px;padding:9px 16px;scroll-margin-top:38px}
+summary::-webkit-details-marker {display:none}
+summary:after {content:"";width:6px;height:6px;justify-self:center;border-bottom:1.4px solid var(--sub);border-right:1.4px solid var(--sub);transform:rotate(-45deg)}
+details[open] summary:after {transform:rotate(45deg)}
+.code {font:11.5px/1.6 ui-monospace,"SF Mono",monospace;color:var(--sub);overflow-wrap:anywhere}
+.name {overflow-wrap:anywhere}
+.explanation {overflow-wrap:anywhere;color:var(--sub);font-size:12px;line-height:1.75;padding:0 20px 11px 39px;white-space:pre-wrap}
+#foot {padding:5px 13px 5px 16px;display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:40px;color:var(--sub);font-size:11px}
+#refresh {padding:6px 9px;color:var(--ink);font-size:12px;white-space:nowrap}
+@container (max-width:450px) {
+  #title {display:none}
+  #bar {gap:2px}
+  #switch {padding-inline:6px}
+  #head {padding:12px}
+  summary {padding:9px 12px;gap:6px;grid-template-columns:14px 41px minmax(0,1fr) 9px}
+  .groupName {padding-inline:12px}
+  .explanation {padding-left:32px}
+}
+@container (max-width:306px) {
+  #scale,#target {gap:6px}
+  #target {font-size:12px}
+  #stamp {font-size:10.5px}
+  #pct {font-size:12px}
+  #foot {flex-wrap:wrap}
+}
+@media (pointer:coarse) {
+  #reveal,#switch,#refresh,summary {min-height:44px}
+  #reveal {width:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="progress" aria-label="项目进度">
+  <div id="bar">
+    <span id="title">项目进度</span>
+    <button id="switch" type="button" aria-pressed="false" aria-expanded="false" aria-controls="panel" aria-label="显示当前小目标">
+      <span id="scale"><span id="rings" aria-hidden="true"></span><span id="pct">读取便签…</span></span>
+      <span id="target" hidden><span id="state" class="tag"></span><span id="goal"></span></span>
+    </button>
+    <button id="reveal" type="button" aria-label="展开或收起完整清单" aria-expanded="false" aria-controls="panel">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.3 6 8 10.4 12.7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div id="stamp"><span id="source"></span><span id="updated"></span></div>
+  <div id="warning" role="status" hidden></div>
+  <div id="floatRow" hidden>
+    <button id="float" type="button">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="15" height="12" rx="2.5"/><rect x="8" y="8" width="6" height="4.5" rx="1" fill="currentColor"/></svg>
+      显示悬浮窗
+    </button>
+    <span id="floatStatus" role="status">浮窗跟随对话 · 可从菜单栏圆圈对勾图标找回</span>
+  </div>
+  <div id="panel" hidden>
+    <section id="sheet" aria-label="验收清单">
+      <div id="head">
+        <div id="heading"><strong>项目进度</strong><span id="counts"></span></div>
+        <div id="current">
+          <span class="tag" id="state2"></span>
+          <div id="currentBody"><div id="subgoal"></div><div id="next"></div></div>
+        </div>
+      </div>
+      <div id="list" aria-label="按阶段排列的全部任务"></div>
+      <div id="foot">
+        <span id="legend">一圈一项 · 点击条目看验收条件</span>
+        <button type="button" id="refresh">刷新便签</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const local = /*WITHIN_SNAPSHOT*/null;
+  const $ = id => document.getElementById(id);
+  const button = $('switch'), panel = $('panel'), arrow = $('reveal');
+  let current = null, fingerprint = '', goal = false, pinned = false;
+  let timer = 0, hostReady = false, disposed = false, preferredHeight = 0;
+  const post = body => {
+    if (!local && window.parent !== window && !disposed) window.parent.postMessage({jsonrpc:'2.0',...body},'*');
+  };
+  function size() {
+    if (local || !hostReady) return;
+    const h = Math.ceil($('progress').getBoundingClientRect().height);
+    if (h && h !== preferredHeight) {
+      preferredHeight = h;
+      post({method:'ui/notifications/size-changed',params:{height:h}});
+    }
+  }
+  function node(tag, cls, label) {
+    const result=document.createElement(tag);
+    if (cls) result.className=cls;
+    if (label!==undefined) result.textContent=label;
+    return result;
+  }
+  const limit=20;
+  function percentage(done,total,compact=false) {
+    const percent=compact?Math.round(100*done/total):Math.round(1000*done/total)/10;
+    if(percent===100 && done<total) return compact?'>99%':'<100%';
+    if(percent===0 && done>0) return compact?'<1%':'<0.1%';
+    return percent+'%';
+  }
+  function icon(checked,stage=null) {
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 16 16');
+    svg.setAttribute('class','ring');
+    svg.setAttribute('aria-hidden','true');
+    function draw(tag, attributes) {
+      const mark=document.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attributes)) mark.setAttribute(k,String(v));
+      svg.append(mark);
+    }
+    if (checked) {
+      draw('circle',{cx:8,cy:8,r:7.5,fill:'var(--done)'});
+      draw('path',{d:'M4.2 8.2 6.9 10.8 11.9 5.3',fill:'none',stroke:'var(--on)','stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round'});
+    } else if(stage) {
+      const {done,total}=stage;
+      draw('circle',{cx:8,cy:8,r:7,fill:'none',stroke:done?'var(--edge)':'var(--open)','stroke-width':1.5});
+      if(done) draw('circle',{cx:8,cy:8,r:7,fill:'none',pathLength:100,stroke:'var(--done)','stroke-width':1.5,
+        'stroke-linecap':'round','stroke-dasharray':(100*done/total)+' 100',transform:'rotate(-90 8 8)'});
+      const text=document.createElementNS(ns,'text');
+      text.textContent=percentage(done,total,true);
+      text.setAttribute('x','8');text.setAttribute('y','9.8');
+      text.setAttribute('font-size',text.textContent.length>3?'4.1':'5');
+      text.setAttribute('text-anchor','middle');
+      text.setAttribute('fill',done?'var(--ink)':'var(--sub)');
+      svg.append(text);
+    } else {
+      draw('circle',{cx:8,cy:8,r:6.5,fill:'none',stroke:'var(--open)','stroke-width':1.5});
+    }
+    return svg;
+  }
+  // The host owns the sidebar width. Keep a single, scrollable row with
+  // fixed marker size and the same task order at every viewport width.
+  let circles=[],entries=[],pointTimer=0,lit=null,grouped=false;
+  function addMarker(mark,entry) {
+    const index=entries.length;
+    mark.dataset.index=String(index);
+    mark.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') point(index);});
+    mark.addEventListener('pointerleave',clearPoint);
+    circles.push(mark);entries.push(entry);
+  }
+  function clearPoint() {
+    clearTimeout(pointTimer);
+    if(lit) lit.classList.toggle('targeted',false);
+    lit=null;
+  }
+  function point(index) {
+    clearPoint();
+    pointTimer=setTimeout(()=>{
+      if(panel.hidden||goal||disposed||!entries[index]) return;
+      lit=entries[index];
+      lit.classList.toggle('targeted',true);
+      const list=$('list'), box=list.getBoundingClientRect();
+      const row=lit.getBoundingClientRect();
+      if(grouped) list.scrollTop+=row.top-box.top-1;
+      else if(row.top<box.top+36 || row.bottom>box.bottom) list.scrollTop+=row.top-box.top-38;
+    },150);
+  }
+  function arrange() {
+    const holder=$('rings'), n=circles.length;
+    const diameter=grouped?28:15, gap=grouped?5:4;
+    const span=n*diameter+Math.max(0,n-1)*gap+(grouped?0:3*Math.floor(Math.max(0,n-1)/5));
+    const offset=holder.scrollLeft||0;
+    holder.classList.toggle('stages',grouped);
+    holder.style.setProperty('--diameter',diameter+'px');
+    holder.style.setProperty('--gap',gap+'px');
+    holder.style.setProperty('--row-width',span+'px');
+    const row=node('span','checkRow');
+    for (const circle of circles) row.append(circle);
+    holder.replaceChildren(row);
+    holder.scrollLeft=offset;
+  }
+  function mode(next) {
+    goal=next;
+    $('scale').hidden=goal;
+    $('target').hidden=!goal;
+    if(goal) clearPoint();
+    button.setAttribute('aria-pressed',String(goal));
+    if (current) {
+      const name=goal ? current.state+'，'+current.goal+'。点击恢复圆圈。' : '已完成 '+current.done+' 项，共 '+current.total+' 项。点击切换小目标。';
+      button.setAttribute('aria-label',(grouped&&!goal?'按 '+circles.length+' 个阶段显示。':'')+name+'向下键打开清单。');
+    }
+    size();
+  }
+  function warn(message) {
+    $('warning').hidden=!message;
+    $('warning').textContent=message;
+    if(message && !current) {
+      $('pct').textContent='未读取';
+      $('stamp').hidden=true;
+    }
+    size();
+  }
+  function render(data) {
+    if (!data || !Array.isArray(data.groups) || !Number.isSafeInteger(data.total) || data.total<=0 ||
+        data.groups.some(g=>!g || !Array.isArray(g.items))) return false;
+    const tasks=data.groups.flatMap(g=>g.items);
+    if(tasks.length!==data.total || tasks.some(t=>!t || typeof t.done!=='boolean' || typeof t.label!=='string') ||
+        tasks.filter(t=>t.done).length!==data.done) return false;
+    warn('');
+    const serial=JSON.stringify(data);
+    if(serial===fingerprint) return true;
+    const {total,done}=data;
+    $('title').textContent=data.projectName || '项目进度';
+    clearPoint();
+    circles=[];
+    entries=[];
+    if(grouped!==(total>limit)) $('rings').scrollLeft=0;
+    grouped=total>limit;
+    $('legend').textContent=grouped?'一圈一个阶段 · 悬停定位':'一圈一项 · 点击条目看验收条件';
+    $('pct').textContent=percentage(done,total);
+    $('stamp').hidden=false;
+    $('source').textContent=(local?'便签快照':'PROGRESS.md')+'  ·  '+done+' / '+total;
+    $('updated').textContent=data.stamp;
+    $('counts').replaceChildren(node('b','',done+' / '+total+' 项'),document.createTextNode('　'+(total-done)+' 项待验'));
+    for (const id of ['state','state2']) {
+      $(id).textContent=data.state;
+      $(id).classList.toggle('held',/停|待|阻/.test(data.state));
+    }
+    $('goal').textContent=data.goal;
+    $('subgoal').textContent=data.task.replace(/^(执行中|进行中|已暂停|暂停|阻塞|受阻|待确认|待开始|已完成|等待中|已停止|未开始)\s*[·｜:：—-]\s*/,'')||data.goal;
+    $('next').textContent=data.next?'下一步 · '+data.next.split('。',1)[0]:data.blocker;
+    const scroller=$('list'), scroll=scroller.scrollTop;
+    const kept=new Set(Array.from(scroller.querySelectorAll('details[open]'), el=>el.dataset.row));
+    const groups=document.createDocumentFragment();
+    for(const group of data.groups) {
+      if(!group.items.length) continue;
+      const section=node('section','group');
+      const header=node('div','groupName');
+      const rows=group.items;
+      const count=rows.filter(r=>r.done).length;
+      const summaryText=count+' / '+rows.length+' · '+percentage(count,rows.length);
+      header.append(node('span','',group.name),node('span','',summaryText));
+      if(grouped) addMarker(icon(count===rows.length,{done:count,total:rows.length}),section);
+      section.append(header);
+      for(const row of rows) {
+        const detail=node('details');
+        if(!grouped) addMarker(icon(row.done),detail);
+        detail.dataset.row=group.name+'|'+(row.id||row.label);
+        detail.open=kept.has(detail.dataset.row);
+        const summary=node('summary');
+        const prefix=row.label.split('。')[0];
+        const name=Array.from(prefix).length>42 ? Array.from(prefix).slice(0,40).join('')+'…' : (prefix||row.label);
+        summary.setAttribute('aria-label',(row.done?'已完成，':'待验，')+row.id+' '+name);
+        summary.append(icon(row.done),node('span','code',row.id),node('span','name',name));
+        detail.append(summary,node('div','explanation',row.label));
+        section.append(detail);
+      }
+      groups.append(section);
+    }
+    scroller.replaceChildren(groups);
+    scroller.scrollTop=scroll;
+    current=data;
+    fingerprint=serial;
+    arrange();
+    mode(goal);
+    return true;
+  }
+
+  // A live panel reads on opening, re-entry and a manual refresh. No polling.
+  const problem = () => warn(current?'便签未能刷新，显示上次读数。':'便签未能读取，可展开清单重试。');
+  const extract = obj => obj?._meta?.withinProgress || obj?.withinProgress ||
+    obj?.mcp_tool_result?._meta?.withinProgress || obj?.call_tool_result?._meta?.withinProgress;
+  let pending = null, serial = 0, receivedRefresh = false;
+  function finish(result) {
+    if (!pending || disposed) return;
+    clearTimeout(pending.timeout);
+    pending=null;
+    $('refresh').disabled=false;
+    const data = extract(result);
+    if (data && render(data)) receivedRefresh=true;
+    else problem();
+  }
+  function refresh() {
+    if(local || disposed || pending || (!hostReady && !window.openai?.callTool)) return;
+    const id='within-'+(++serial);
+    pending={id,timeout:setTimeout(()=>finish(null),6000)};
+    $('refresh').disabled=true;
+    if (hostReady) post({method:'tools/call',id,params:{name:'refresh_progress',arguments:{}}});
+    else Promise.resolve().then(()=>window.openai.callTool('refresh_progress',{}))
+      .then(res=>{if(pending?.id===id) finish(res);},()=>{if(pending?.id===id) finish(null);});
+  }
+  function context(ctx) {
+    if(ctx?.theme==='light'||ctx?.theme==='dark') document.documentElement.style.colorScheme=ctx.theme;
+    const dim=ctx?.containerDimensions;
+    const max=dim?.height || dim?.maxHeight;
+    if(Number.isFinite(max)) $('list').style.setProperty('--limit',Math.max(148,Math.min(520,max-270))+'px');
+  }
+  function display(show,lock=false) {
+    clearTimeout(timer);
+    if(!show) clearPoint();
+    pinned=show && lock;
+    panel.hidden=!show;
+    for (const element of [button,arrow]) element.setAttribute('aria-expanded',String(show));
+    arrow.setAttribute('aria-label',show?'收起全部任务':'展开完整清单');
+    size();
+  }
+  function hoverIn(e) {
+    if(e.pointerType==='touch') return;
+    clearTimeout(timer);
+    if(!pinned && panel.hidden) {
+      refresh();
+      timer=setTimeout(()=>display(true),135);
+    }
+  }
+  function hoverOut(e) {
+    if(e.pointerType==='touch' || pinned) return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>display(false),210);
+  }
+  button.addEventListener('pointerenter',hoverIn);
+  button.addEventListener('pointerleave',hoverOut);
+  for(const area of [$('stamp'),$('floatRow'),arrow,panel]) {
+    area.addEventListener('pointerenter',e=>{if(!panel.hidden && e.pointerType!=='touch') clearTimeout(timer);});
+    area.addEventListener('pointerleave',hoverOut);
+  }
+  button.addEventListener('click',()=>{
+    display(false);
+    refresh();
+    if(current) mode(!goal);
+    else display(true,true);
+  });
+  arrow.addEventListener('click',()=>{
+    const show=panel.hidden;
+    display(show,show);
+    if(show) refresh();
+  });
+  $('refresh').addEventListener('click',refresh);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !panel.hidden) {
+      e.preventDefault();
+      display(false);
+      button.focus({preventScroll:true});
+    } else if(e.key==='ArrowDown' && (e.target===button || e.target===arrow)) {
+      e.preventDefault();
+      display(true,true);refresh();
+      $('list').scrollTop=0;
+      $('list').querySelector('summary')?.focus({preventScroll:true});
+    }
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!$('progress').contains(e.target)) display(false);
+  });
+  window.addEventListener('blur',()=>display(false));
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(size):null;
+  observer?.observe($('rings'));
+  observer?.observe($('progress'));
+  window.addEventListener('resize',size);
+  if (local) {
+    $('refresh').hidden=true;
+    render(local);
+    return;
+  }
+  let opening = null;
+  function opened(id,ok) {
+    if(disposed || opening?.id!==id) return;
+    clearTimeout(opening.timer);
+    opening=null;
+    $('float').disabled=false;
+    $('floatStatus').textContent=ok?'已请求显示 · 点菜单栏圆圈对勾可移回屏幕上方':'启动未确认。可从个人应用程序里的「项目进度」打开。';
+    size();
+  }
+  $('floatRow').hidden=false;
+  $('float').addEventListener('click',()=>{
+    if(disposed || opening) return;
+    display(false);
+    const id='float-'+(++serial);
+    opening={id,timer:setTimeout(()=>opened(id,false),12000)};
+    $('float').disabled=true;
+    $('floatStatus').textContent='正在打开…';
+    if(hostReady) post({method:'tools/call',id,params:{name:'open_progress_window',arguments:{}}});
+    else if(window.openai?.callTool) Promise.resolve().then(()=>window.openai.callTool('open_progress_window',{}))
+      .then(r=>opened(id,!!r&&!r.isError&&r.structuredContent?.requested!==false),()=>opened(id,false));
+    else opened(id,false);
+  });
+  function receiveInitial(result) {
+    if (receivedRefresh) return;
+    if(!render(extract(result)) && !pending) refresh();
+  }
+  let initTimer = setTimeout(()=>{
+    if(!current) {
+      if(hostReady || window.openai?.callTool) refresh();
+      else problem();
+    }
+  },4000);
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent || disposed || e.data?.jsonrpc!=='2.0') return;
+    const msg=e.data;
+    if(msg.id==='within-handshake' && msg.result && !hostReady) {
+      context(msg.result.hostContext);
+      hostReady=true;
+      post({method:'ui/notifications/initialized',params:{}});
+      size();
+      return;
+    }
+    if(opening && msg.id===opening.id) {opened(msg.id,msg.result?.structuredContent?.requested===true&&!msg.result?.isError);return;}
+    if(pending && msg.id===pending.id) {finish(msg.result);return;}
+    if(msg.method==='ui/notifications/tool-result') receiveInitial(msg.params);
+    if(msg.method==='ui/notifications/host-context-changed') context(msg.params);
+    if(msg.method==='ui/resource-teardown') {
+      observer?.disconnect();clearPoint();
+      clearTimeout(timer);clearTimeout(initTimer);
+      if(pending) clearTimeout(pending.timeout);
+      if(opening) clearTimeout(opening.timer);
+      post({id:msg.id,result:{}});
+      disposed=true;
+    }
+  });
+  window.addEventListener('openai:set_globals', e=>{
+    const globals=e.detail?.globals;
+    if(globals?.toolResponseMetadata) receiveInitial(globals.toolResponseMetadata);
+  });
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh();});
+  post({method:'ui/initialize',id:'within-handshake',params:{
+    appInfo:{name:'within-progress',version:'0.6.1'},appCapabilities:{},protocolVersion:'2026-01-26'
+  }});
+  if(window.openai?.toolResponseMetadata) receiveInitial(window.openai.toolResponseMetadata);
+})();
+</script>
+</body>
+</html>

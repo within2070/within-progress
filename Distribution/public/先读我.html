@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Within Progress · 安装指南</title>
+<style>
+:root{color-scheme:light dark;--page:#f1f5f3;--card:#fff;--ink:#102923;--soft:#49635b;--stroke:#d5e1dc;--green:#007658;--accent:#e0f2eb;--quiet:#ecf2ef}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.68 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:25px 34px 48px}
+header,footer,.line,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid var(--stroke);padding-bottom:20px;font-weight:650}
+.logo{width:27px;height:27px;display:inline-block;border-radius:100%;background:conic-gradient(var(--green) 0 75%,var(--stroke) 75%);position:relative;transform:rotate(-30deg)}
+.logo:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--page)}
+a{color:var(--green);text-underline-offset:4px}
+nav a{font-weight:500;font-size:14px;text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav{gap:23px}
+.meta,footer,small{font-size:13px;color:var(--soft);font-weight:450}
+.version{font:12px ui-monospace,monospace;background:var(--accent);color:var(--green);padding:3px 8px;border-radius:20px}
+h1,h2,h3{margin:0;line-height:1.34;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.7vw,44px);margin-bottom:9px} h2{font-size:22px}h3{font-size:20px}
+p{margin:4px 0 8px}
+.intro{padding:35px 0 28px}.intro p{color:var(--soft)}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:0 0 13px}
+article,section{border-radius:18px;background:var(--card);border:1px solid var(--stroke);padding:22px}
+article{display:flex;flex-direction:column;gap:8px}
+article p{font-size:14px;color:var(--soft);margin:0}
+article small{display:block;margin-bottom:2px}
+code{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.name{font-weight:550;display:block;color:var(--green);background:var(--accent);padding:7px 9px;border-radius:7px;white-space:nowrap;font-size:clamp(11px,1.3vw,13px)}
+.note{font-size:14px;color:var(--soft);margin:0 3px 24px}
+section{padding:25px 27px;margin-bottom:16px}
+ol{list-style:none;counter-reset:steps;padding:0;margin:14px 0 0}
+li{counter-increment:steps;position:relative;padding:12px 0 12px 47px}
+li+li{border-top:1px solid var(--quiet)}
+li:before{content:counter(steps);position:absolute;left:0;top:13px;width:28px;height:28px;border-radius:100%;background:var(--accent);color:var(--green);text-align:center;font-weight:700;font-size:14px;line-height:28px}
+li p,details p{color:var(--soft);font-size:15px;margin:4px 0}
+li:last-child{padding-bottom:0}
+details{border-top:1px solid var(--stroke);padding:12px 1px}
+details:first-of-type{margin-top:20px}
+details:last-child{padding-bottom:0}
+summary{cursor:pointer;font-weight:600;color:var(--green)}
+details p{padding:6px 0 1px}
+footer{margin-top:23px}
+@media(prefers-color-scheme:dark){:root{--page:#101917;--card:#182522;--ink:#f2f8f5;--soft:#b3c9bf;--stroke:#324a41;--green:#70dcba;--accent:#203e34;--quiet:#263934}}
+@media(max-width:875px){.cards{grid-template-columns:1fr}main{padding:22px 16px}article,section{padding:20px}.name{font-size:13px}nav{gap:19px}.intro{padding-top:23px}}
+@media print{nav,footer{display:none}article,section{break-inside:avoid}main{padding:0}}
+</style></head>
+<body><main>
+<header><div class="line"><i class="logo" aria-hidden="true"></i>Within Progress<span class="version">0.6.1</span></div>
+<nav><a href="#installation">选择版本</a><a href="#use">首次使用</a><a href="使用说明.txt">完整说明</a></nav></header>
+<div class="intro" id="installation"><h1>为 Codex 安装项目进度</h1>
+<p>完整解压 ZIP，在对应的系统文件夹中双击一个安装程序。确认后，当前账户下的本机 Codex 项目都能使用。</p></div>
+<div class="cards">
+<article><div class="line"><h3>macOS</h3><span class="meta">14+</span></div>
+<p>Apple 芯片和 Intel 通用</p><code class="name">安装项目进度.app</code>
+<p>点“安装”。如需登录自启，可在浮窗设置中手动开启。</p></article>
+<article><h3>Windows</h3><p>Intel 或 AMD 64 位</p><code class="name">WithinProgress-x64.exe</code>
+<p>ARM64 处理器</p><code class="name">WithinProgress-ARM64.exe</code></article>
+<article><div class="line"><h3>Linux</h3><span class="meta">glibc · GTK 3</span></div><p>x86_64 处理器</p><code class="name">WithinProgress-x64.run</code>
+<p>aarch64 或 arm64 处理器</p><code class="name">WithinProgress-ARM64.run</code></article>
+</div>
+<p class="note">使用普通账户即可，无需管理员权限或额外安装 Python、Node.js、Go。Windows 可在系统“关于”里核对处理器类型。Linux 可运行 <code>uname -m</code>。</p>
+<section id="use"><h2>第一次查看项目进度</h2>
+<ol><li><strong>重新打开 Codex，开始一项实际工作</strong><p>从本机项目根目录开启新对话。首次可写工作时，Codex 按安装的规则检查 <code>PROGRESS.md</code>。已有便签会保留，缺失时才创建。每完成一个小目标就更新一次。</p></li>
+<li><strong>向 Codex 发送“显示项目进度”</strong><p>核对项目名。支持交互面板的桌面客户端可点击“显示悬浮窗”。命令行也能查看文字摘要。</p></li>
+<li><strong>悬停展开，点击查看清单</strong><p>主圈显示项目名和总完成率，每个小圆对应一个小目标。右键可切换长条、调整尺寸或锁定位置。直接拖动可以移位。</p></li></ol></section>
+<section><h2>安装与使用提示</h2>
+<details><summary>如何切换项目？</summary><p>macOS 可跟随当前对话，也能固定到指定项目。主圈可拖到 Dock 旁的空位。Windows 和 Linux 请到目标项目的侧栏再次点击“显示悬浮窗”。进度服务的会话结束时，窗口随之退出。</p></details>
+<details><summary>系统没有直接运行安装程序？</summary><p>先确认已解压且选对版本。Mac 应用使用临时签名，未公证。Windows 安装器未使用商业发布证书。遇到系统提示请先核实来源，遵守设备的安全策略。Linux 文件管理器可能要求先在属性中勾选“允许作为程序执行”。<a href="使用说明.txt">查看终端安装方法</a></p></details>
+<details><summary>文件保存在哪里？</summary><p>程序安装在自己的 Codex 配置目录中，默认是用户主目录内的 <code>.codex/within-progress-share</code>。安装器合并全局服务与进度规则，修改已有配置前先备份。便签始终保存在各项目内。此包没有预装个人进度或账号设置。</p></details>
+<details><summary>如何卸载？</summary><p>先关闭登录自启，退出悬浮窗和 Codex，再次双击同一安装程序选择卸载。保留已有项目便签、其他配置和本机备份。</p></details>
+</section>
+<footer><span>Within Progress · 本机全局安装版</span><span><a href="SHA256SUMS.txt">文件校验清单</a>　<a href="Third-Party-Notices.txt">第三方许可</a></span></footer>
+</main></body></html>

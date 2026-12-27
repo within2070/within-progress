@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.icns binary
+*.png binary
+*.zip binary
+*.go text eol=lf
+*.swift text eol=lf
+*.py text eol=lf

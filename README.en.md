@@ -5,8 +5,8 @@ A desktop progress ring and interactive sidebar for local Codex projects. Within
 **[Download v0.6.1 for macOS, Windows and Linux](https://github.com/within2070/within-progress/releases/download/v0.6.1/Within-Progress-0.6.1-Share.zip)** · [Release notes](docs/releases/v0.6.1.md) · [中文](README.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/orbit-dark.png">
-  <img src="docs/orbit-light.png" width="880" alt="Collapsed, expanded and edge-aware layouts with sample data">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/guide-dark.png">
+  <img src="docs/guide-light.png" alt="A Markdown editor with five of eight goals verified. Hover to inspect the fourth goal, crash recovery." width="880">
 </picture>
 
 ## Getting started
@@ -23,6 +23,22 @@ The macOS app has an ad hoc signature and is not notarized. The Windows programs
 
 Reopen Codex, start a writable task from a local project root, and ask **Show project progress**. A compatible Codex client with user-level MCP support is required. In a client that renders interactive panels, click **显示悬浮窗** to open the floating widget. The command line can display the text summary. Most controls and the bundled guidance are in Chinese.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
+  <img src="docs/panel-light.png" alt="Use the Show floating window button at the bottom left of the Codex progress panel." width="615">
+</picture>
+
+## Example · building a Markdown editor
+
+The [example note](docs/editor-example.md) tracks eight goals. Five are complete. Hover over the center and point at circle 4 to see the pending crash recovery test. Click it to locate **A04** in the checklist.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/checklist-dark.png">
+  <img src="docs/checklist-light.png" alt="Progress bar, current goal and the expanded crash recovery acceptance test." width="880">
+</picture>
+
+Autosave has already passed. To verify recovery, simulate an unexpected exit with a disposable draft in an isolated test directory. Reopen the editor and compare its restored text with the expected content. Only after the check passes, record the evidence and mark A04 complete. The progress ring then moves from **5/8 (62.5%)** to **6/8 (75%)**.
+
 ## How it works
 
 - A `##` heading starts a stage. Each Markdown checkbox is one goal. Overall progress is the count of completed goals divided by all goals.
@@ -30,6 +46,17 @@ Reopen Codex, start a writable task from a local project root, and ask **Show pr
 - In circle mode, even a long list has one circle per goal. In bar mode, lists of more than 20 goals are grouped by stage.
 - Right-click for settings. Dragging moves the window without resizing it. macOS also supports following the current conversation, pinning a project, optional launch at login and placement beside the Dock.
 - On Windows and Linux, open the widget from each project's panel. It closes when its service session ends. X11 and XWayland are recommended. Wayland compositors may control positioning and stacking.
+
+### Adjust the widget
+
+Right-click the ring to switch views or open settings. Drag to move. On macOS, drag the ring toward either end of the Dock to use a free space beside the icons.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
+  <img src="docs/settings-light.png" alt="Display mode, main ring diameter and login item on macOS" width="460">
+</picture>
+
+![The editor widget placed next to the macOS Dock](docs/dock-preview/dock-1.png)
 
 ## Data and removal
 

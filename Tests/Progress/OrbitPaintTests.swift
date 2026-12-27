@@ -62,7 +62,7 @@ import AppKit
             example(.sample,CGPoint(x:157,y:161),center,false)
             example(.sample,CGPoint(x:475,y:161),center,true)
             example(.sample,CGPoint(x:790,y:161),center,true,3)
-            example(sample(21,"图书馆预约系统"),CGPoint(x:155,y:470),center,true)
+            example(sample(21,"Markdown 编辑器"),CGPoint(x:155,y:470),center,true)
             example(sample(16,"项目进度"),CGPoint(x:476,y:389),CGPoint(x:450,y:700),true)
             example(sample(20,"项目进度"),CGPoint(x:866,y:389),CGPoint(x:900,y:700),true)
             NSGraphicsContext.current=nil

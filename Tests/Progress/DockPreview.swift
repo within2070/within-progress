@@ -6,7 +6,7 @@ struct DockPreview {
     static let w:CGFloat=780, h:CGFloat=335, gutter:CGFloat=6
     static let ink=Paint(dark:false)
     static let screens=CGRect(x:0,y:0,width:w,height:h)
-    static let demo=OrbitContent.sample
+    static let demo=OrbitContent(project:"MD 编辑器",reading:OrbitContent.sample.reading)
     static let desktop=NSImage(contentsOfFile:CommandLine.arguments[1]+"/background.png")!
     static let apps=["/System/Library/CoreServices/Finder.app","/Applications/Safari.app",
                      "/System/Applications/Music.app","/Applications/ChatGPT.app","/System/Applications/Notes.app"]

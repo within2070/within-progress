@@ -113,7 +113,6 @@ macOS 支持跟随当前对话、固定项目和登录自启。Codex 桌面端�
 | 入口 | 内容 |
 |---|---|
 | [构建与复现](Distribution/README.md) | 从源码生成三平台安装包 |
-| [验证记录](Distribution/VALIDATION.md) | 架构、隔离测试和验证边界 |
 | [跨平台服务](Distribution/internal/service/) | MCP 接口和交互式面板 |
 | [macOS 原生窗口](Tools/ProgressWindow/) | Swift、AppKit、停靠和项目跟随 |
 | [Windows 与 Linux 窗口](Distribution/internal/overlay/) | 共享布局与各自的桌面接口 |

@@ -15,7 +15,7 @@ import AppKit
         return result
     }
 
-    static func main() throws {
+    static func main() {
         _=NSApplication.shared.setActivationPolicy(.prohibited)
         let dims=CGSize(width:960,height:595)
         for dark in [false,true] {
@@ -66,10 +66,6 @@ import AppKit
             example(sample(16,"项目进度"),CGPoint(x:476,y:389),CGPoint(x:450,y:700),true)
             example(sample(20,"项目进度"),CGPoint(x:866,y:389),CGPoint(x:900,y:700),true)
             NSGraphicsContext.current=nil
-            if CommandLine.arguments.count>1 {
-                let path=URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent(dark ? "orbit-dark.png":"orbit-light.png")
-                try rep.representation(using:.png,properties:[:])!.write(to:path)
-            }
         }
         print("PASS · per-task order and completion color, hover, corner and edge rendering in two themes")
     }

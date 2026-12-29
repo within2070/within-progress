@@ -64,4 +64,4 @@ The app uses the current user's Codex directory, normally `~/.codex`, or an abso
 
 To remove the app, disable launch at login if enabled, quit the widget and Codex, then run the same installer again and choose uninstall. Existing notes, unrelated configuration, local backups and display preferences are preserved.
 
-[Sample note](Tests/Progress/fixtures/逐项示例.md) · [Build guide](Distribution/README.md) · [Validation](Distribution/VALIDATION.md) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Report an issue](https://github.com/within2070/within-progress/issues)
+[Sample note](Tests/Progress/fixtures/逐项示例.md) · [Build guide](Distribution/README.md) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Report an issue](https://github.com/within2070/within-progress/issues)
